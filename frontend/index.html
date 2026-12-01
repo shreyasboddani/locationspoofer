@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>GeoSim Mac</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/vendor/leaflet/leaflet.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar glass">
+    <div class="brand">
+      <img src="/static/icon.svg" width="36" height="36" alt="">
+      <h1>GeoSim Mac</h1>
+    </div>
+    <div class="device-toolbar">
+      <div class="badge" id="device-badge" data-state="disconnected"><i></i><span>Disconnected</span></div>
+      <select id="device" aria-label="iPhone"><option value="">Looking for iPhones…</option></select>
+      <button id="connect" class="connect">Connect</button>
+      <button id="restore" class="restore">Restore Real GPS</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="map-workspace" aria-label="Simulation map">
+      <div id="map"></div>
+      <div class="map-controls glass" aria-label="Map controls">
+        <button id="recenter" title="Center on the selected or simulated location" aria-label="Recenter map"><span class="glyph crosshair" aria-hidden="true"></span></button>
+        <button id="map-style" title="Toggle between light and dark maps" aria-label="Light map" aria-pressed="false"><span class="glyph appearance" aria-hidden="true"></span></button>
+      </div>
+      <div id="map-unavailable" class="map-unavailable glass" role="status" hidden>Map tiles are unavailable. Search or enter coordinates to pick a location.</div>
+      <div id="toast" class="toast glass" role="status" hidden></div>
+      <section class="telemetry glass" aria-label="Live telemetry">
+        <div class="telemetry-cell"><span><i></i> Simulated position</span><strong id="live-position">—</strong></div>
+        <div class="telemetry-cell"><span>Speed</span><strong id="live-speed">—</strong></div>
+        <div class="telemetry-cell"><span>Heading</span><strong id="live-heading">—</strong></div>
+        <div class="telemetry-cell"><span>Remaining</span><strong id="live-distance">—</strong></div>
+        <div class="telemetry-cell"><span>ETA</span><strong id="live-eta">—</strong></div>
+      </section>
+    </section>
+    <aside class="sidebar" aria-label="Simulation controls">
+      <section class="search-card glass" aria-label="Places">
+        <form id="search-form" class="search">
+          <label class="sr-only" for="query">Search places or addresses</label>
+          <span class="glyph magnifier" aria-hidden="true"></span>
+          <input id="query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                 aria-controls="search-results" minlength="3" maxlength="200" placeholder="Search places or addresses"
+                 spellcheck="false" autocomplete="off">
+          <button id="find" type="submit" aria-label="Search" title="Search"><span aria-hidden="true">↵</span></button>
+        </form>
+        <div id="search-meta" class="search-meta" role="status" hidden></div>
+        <ul id="search-results" class="results" role="listbox" aria-label="Place suggestions" hidden></ul>
+      </section>
+      <section class="control-card glass">
+        <div class="mode-switch" aria-label="Simulation mode">
+          <button id="static-tab" aria-pressed="true"><span aria-hidden="true" class="glyph mini-pin"></span>Static Pin</button>
+          <button id="route-tab" aria-pressed="false"><span aria-hidden="true" class="glyph mini-route"></span>Route</button>
+        </div>
+        <div class="section-heading">
+          <h2 id="point-heading">Set a test location</h2>
+          <p id="map-instruction" class="muted">Search above or click the map to drop a pin.</p>
+        </div>
+        <section id="static-panel" aria-label="Static pin controls">
+          <div id="selected-place" class="selected-place" hidden>
+            <span class="place-icon" aria-hidden="true"></span>
+            <div><strong id="selected-title"></strong><span id="selected-subtitle"></span></div>
+          </div>
+          <div class="coordinate-grid">
+            <label>Latitude <input id="latitude" type="number" min="-90" max="90" step="any" placeholder="37.77490"></label>
+            <label>Longitude <input id="longitude" type="number" min="-180" max="180" step="any" placeholder="−122.41940"></label>
+          </div>
+          <button id="set-location" class="primary full">Set Location</button>
+        </section>
+        <section id="route-panel" aria-label="Route controls" hidden>
+          <div class="route-fields">
+            <button class="point" id="start-point"></button>
+            <div id="waypoints"></div>
+            <button class="point" id="end-point"></button>
+          </div>
+          <div class="inline wrap"><button id="add-waypoint" class="compact">+ Waypoint</button><button id="use-current" class="compact">Use Simulated Start</button></div>
+          <div class="inline route-plan">
+            <select id="route-mode" aria-label="Routing profile"><option value="drive">Drive</option><option value="walk">Walk</option></select>
+            <button id="plan" class="grow">Plan Route</button>
+          </div>
+          <p id="route-summary" class="notice" hidden></p>
+          <div class="speed-line"><label for="speed">Playback speed</label><output for="speed" id="speed-value">30 mph</output></div>
+          <input id="speed" type="range" min="3" max="75" value="30" aria-label="Playback speed in miles per hour">
+          <div class="inline playback-buttons"><button id="play" class="primary grow">Play Route</button><button id="stop">Stop</button></div>
+          <details class="route-options">
+            <summary>Playback Options</summary>
+            <label class="switchline"><span>Realistic Motion Variance</span><input type="checkbox" id="realistic"></label>
+            <label class="stack">At the destination
+              <select id="end-behavior"><option value="hold">Hold at Destination</option><option value="loop">Loop Route</option><option value="ping-pong">Ping-Pong (Return)</option></select>
+            </label>
+          </details>
+        </section>
+        <section class="hold-panel" aria-label="Holding location">
+          <button id="pause" class="full">Pause Location</button>
+          <label class="switchline"><span>Natural GPS Drift <small>1–2 m</small></span><input type="checkbox" id="drift"></label>
+        </section>
+      </section>
+      <section class="utility-panel glass" aria-label="Presets and device setup">
+        <details id="presets-drawer">
+          <summary>Saved Presets</summary>
+          <form id="preset-form" class="inline">
+            <input id="preset-name" aria-label="Preset name" maxlength="96" required placeholder="Preset name">
+            <button id="save-preset" type="submit">Save</button>
+          </form>
+          <ul id="presets" class="presets"></ul>
+        </details>
+        <details id="device-setup">
+          <summary>Device Setup</summary>
+          <label class="stack">Tunnel
+            <select id="tunnel" aria-label="Tunnel mode">
+              <option value="auto">Auto No-Root</option><option value="tunneld">Tunneld Fallback</option>
+            </select>
+          </label>
+          <p id="developer-status" class="muted">Connect an unlocked, trusted iPhone to check Developer Mode.</p>
+          <div class="inline wrap">
+            <button id="mount-ddi" class="compact">Mount DDI</button>
+            <button id="reveal" class="compact">Reveal Developer Mode</button>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
