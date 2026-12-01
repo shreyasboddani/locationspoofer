@@ -1,0 +1,209 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		710000000000000000000040 /* GeoSimPreviewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710000000000000000000030 /* GeoSimPreviewApp.swift */; };
+		710000000000000000000041 /* PreviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710000000000000000000031 /* PreviewScreen.swift */; };
+		710000000000000000000042 /* RouteTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710000000000000000000032 /* RouteTimeline.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		710000000000000000000030 /* GeoSimPreviewApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoSimPreviewApp.swift; sourceTree = "<group>"; };
+		710000000000000000000031 /* PreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewScreen.swift; sourceTree = "<group>"; };
+		710000000000000000000032 /* RouteTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteTimeline.swift; sourceTree = "<group>"; };
+		710000000000000000000033 /* GeoSimPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GeoSimPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		710000000000000000000034 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		710000000000000000000013 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		710000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				710000000000000000000004 /* GeoSimPreview */,
+				710000000000000000000005 /* Products */,
+				710000000000000000000034 /* Signing.xcconfig */,
+			);
+			sourceTree = "<group>";
+		};
+		710000000000000000000004 /* GeoSimPreview */ = {
+			isa = PBXGroup;
+			children = (
+				710000000000000000000030 /* GeoSimPreviewApp.swift */,
+				710000000000000000000031 /* PreviewScreen.swift */,
+				710000000000000000000032 /* RouteTimeline.swift */,
+			);
+			path = GeoSimPreview;
+			sourceTree = "<group>";
+		};
+		710000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				710000000000000000000033 /* GeoSimPreview.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		710000000000000000000010 /* GeoSimPreview */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 710000000000000000000011 /* Build configuration list for PBXNativeTarget "GeoSimPreview" */;
+			buildPhases = (
+				710000000000000000000012 /* Sources */,
+				710000000000000000000013 /* Frameworks */,
+				710000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GeoSimPreview;
+			productName = GeoSimPreview;
+			productReference = 710000000000000000000033 /* GeoSimPreview.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		710000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = 710000000000000000000002 /* Build configuration list for PBXProject "GeoSimPreview" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 710000000000000000000003;
+			productRefGroup = 710000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				710000000000000000000010 /* GeoSimPreview */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		710000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		710000000000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				710000000000000000000040 /* GeoSimPreviewApp.swift in Sources */,
+				710000000000000000000041 /* PreviewScreen.swift in Sources */,
+				710000000000000000000042 /* RouteTimeline.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		710000000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		710000000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		710000000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 710000000000000000000034 /* Signing.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "GeoSim Preview";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.geosim.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		710000000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 710000000000000000000034 /* Signing.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "GeoSim Preview";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.geosim.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		710000000000000000000002 /* Build configuration list for PBXProject "GeoSimPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				710000000000000000000020 /* Debug */,
+				710000000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		710000000000000000000011 /* Build configuration list for PBXNativeTarget "GeoSimPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				710000000000000000000022 /* Debug */,
+				710000000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 710000000000000000000001 /* Project object */;
+}

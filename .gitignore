@@ -5,3 +5,6 @@ build/
 dist/
 data/
 .DS_Store
+xcuserdata/
+*.xcuserstate
+/ios/Signing.local.xcconfig

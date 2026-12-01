@@ -33,7 +33,7 @@ GeoSim Mac checks for paired iPhones through Bonjour and Finder’s device servi
 
 - **Static Pin**. GeoSim Mac opens with Cumming, Georgia selected. Search by business, landmark, or address, click the map, or enter signed latitude and longitude. Use the arrow keys and Return to pick a suggestion. Click **Set Location** to apply it. Selecting a map point or search result alone does not apply it.
 - **Route**. Choose a start, destination, and any intermediate points. **Use Simulated Start** copies your current simulated position. Select **Drive** or **Walk**, then **Plan Route → Play Route**. If OSRM cannot plan the route, the preview shows a dashed, straight-line path through your points. **Follow Route ETA** is on by default and uses the navigation provider’s segment and turn estimates. Drive mode respects mapped speed limits when Valhalla can match the route exactly. The app extends the ETA if it needs more time to stay under those limits. Turn off **Follow Route ETA** to use the 3–75 mph slider and optional speed variance. If there is no route timing, the app uses manual pace. The end behavior can hold, loop, or reverse along the same geometry.
-- **Pause Location**. For routes, pause sends and holds the current interpolated point. **Resume Location** continues from that point. Enable **Natural GPS Drift** for a 1–2 m offset every four seconds while static or paused. **Stop** ends route playback and holds the last position. Speed, heading, remaining distance, and ETA describe route playback.
+- **Pause Location**. For routes, pause sends and holds the current interpolated point. **Resume Location** continues from that point. Enable **Natural GPS Drift** for a 1–2 m offset every four seconds while static or paused. **Stop** ends route playback and holds the last position. GeoSim Mac sends up to four route updates per second over the same device session. Speed, heading, remaining distance, and ETA describe playback.
 - **Saved Presets**. Name and save a static pin or a set of route points and its routing profile. Click the preset name to load it, or use **Rename** or **Delete**. A loaded route requests fresh geometry. Presets are stored in `data/presets.json` when running from source and `~/Library/Application Support/GeoSim Mac/data/presets.json` in the packaged app. `GEOSIM_DATA_DIR` can point the app at a different data folder.
 - **Restore Real GPS**. Click it to stop playback, clear the simulated location, and close the DVT location session. GeoSim Mac will open a fresh session when you apply another point. If the device disconnects during playback, reconnect the same device to restore the last confirmed point, then resume or clear.
 
@@ -64,3 +64,7 @@ GEOSIM_MOCK=1 .venv/bin/python -m pytest -q
 ```
 
 The build script puts **GeoSim Mac.app** under `dist/` and runs the bundled self-test. Open it in Finder with `open "dist/GeoSim Mac.app"`. The app bundles Python and the frontend and targets the architecture of the build interpreter. Build on the architecture you intend to run. The local build is ad hoc signed by PyInstaller.
+
+## iPhone route preview
+
+The separate **GeoSim Preview** iOS app plays a route on its own map after a one-time Xcode install. See [the iPhone preview guide](ios/README.md).

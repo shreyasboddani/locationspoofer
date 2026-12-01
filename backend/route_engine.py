@@ -17,6 +17,7 @@ EARTH_M = 6_371_008.8
 MPS_PER_MPH = 0.44704
 TURN_WINDOW_M = 35
 KPH_PER_MPH = 1.609344
+ROUTE_TICK_SECONDS = 0.25
 
 
 def haversine(start: Coordinate, end: Coordinate) -> float:
@@ -370,10 +371,13 @@ class Playback:
             self.speed = 0
 
 
-async def playback_clock(tick: Callable[[float], Awaitable[None]], interval: float = 1.0) -> None:
+async def playback_clock(tick: Callable[[float], Awaitable[None]], interval: float = ROUTE_TICK_SECONDS) -> None:
     """Schedule against a monotonic clock without queueing missed ticks."""
     next_tick = monotonic() + interval
     while True:
         await asyncio.sleep(max(0.0, next_tick - monotonic()))
         await tick(monotonic())
-        next_tick = max(next_tick + interval, monotonic())
+        next_tick += interval
+        now = monotonic()
+        if next_tick < now:
+            next_tick = now + interval

@@ -25,7 +25,7 @@ from backend.models import (
     RoutePlan, SearchResult, StartRequest, Status,
 )
 from backend.presets import ROOT, Presets, presets_path
-from backend.route_engine import plan_route, playback_clock
+from backend.route_engine import ROUTE_TICK_SECONDS, plan_route, playback_clock
 from backend.simulation import Simulation
 
 FRONTEND = Path(getattr(sys, "_MEIPASS", ROOT)) / "frontend"
@@ -37,7 +37,7 @@ def same_origin(origin: str | None, host: str | None) -> bool:
 
 def create_app(
     *, mock: bool | None = None, preset_file: Path | None = None,
-    transport: httpx.AsyncBaseTransport | None = None, tick_interval: float = 1.0,
+    transport: httpx.AsyncBaseTransport | None = None, tick_interval: float = ROUTE_TICK_SECONDS,
 ) -> FastAPI:
     mock_mode = os.getenv("GEOSIM_MOCK") == "1" if mock is None else mock
 

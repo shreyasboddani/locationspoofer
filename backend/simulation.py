@@ -251,13 +251,16 @@ class Simulation:
             if not self.bridge.device:
                 return
             try:
-                if now - self.last_probe >= 3:
-                    await self.bridge.probe()
-                    self.last_probe = now
+                # Moving routes detect transport loss on each DVT write. Skip the separate
+                # network probe here so it cannot stall a stream of coordinates.
                 if self.activity == "route" and not self.paused:
                     await self._advance(now)
                     self.publish("coordinate")
-                elif self.drift and self.anchor and now - self.last_drift >= 4:
+                    return
+                if now - self.last_probe >= 3:
+                    await self.bridge.probe()
+                    self.last_probe = now
+                if self.drift and self.anchor and now - self.last_drift >= 4:
                     await self._send(offset(self.anchor, random.uniform(1, 2), random.uniform(0, 360)))
                     self.last_drift = now
                     self.publish("coordinate")

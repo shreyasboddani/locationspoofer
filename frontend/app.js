@@ -49,6 +49,7 @@ centerMap(center, 13);
 const routeLayer = L.layerGroup().addTo(map);
 const selectionLayer = L.layerGroup().addTo(map);
 const liveLayer = L.layerGroup().addTo(map);
+let liveMarkers = [];
 let mode = "static";
 let pin = null;
 let points = [null, null];
@@ -143,7 +144,7 @@ function drawRoute(fit = false) {
 }
 
 function showPoint(layer, point, color, radius, fill = 0.85) {
-  L.circleMarker(mapPoint(point), {
+  return L.circleMarker(mapPoint(point), {
     radius, color, weight: 2, fillColor: color, fillOpacity: fill, interactive: false,
   }).addTo(layer);
 }
@@ -160,10 +161,18 @@ function drawSelection() {
 }
 
 function drawLive() {
-  liveLayer.clearLayers();
-  if (currentStatus?.position) {
-    showPoint(liveLayer, currentStatus.position, "#87dfff", 12, 0.18);
-    showPoint(liveLayer, currentStatus.position, "#edfaff", 5);
+  const point = currentStatus?.position;
+  if (!point) {
+    liveLayer.clearLayers();
+    liveMarkers = [];
+  } else if (liveMarkers.length) {
+    const projectedPoint = mapPoint(point);
+    liveMarkers.forEach(marker => marker.setLatLng(projectedPoint));
+  } else {
+    liveMarkers = [
+      showPoint(liveLayer, point, "#87dfff", 12, 0.18),
+      showPoint(liveLayer, point, "#edfaff", 5),
+    ];
   }
 }
 

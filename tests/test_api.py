@@ -326,3 +326,19 @@ def test_timed_drive_uses_exact_map_matched_limits_and_counts_down(tmp_path):
 def test_enable_wifi_endpoint_in_mock_mode(client):
     result = post(client, "/devices/enable-wifi", TARGET | {"connection": "Mock"})
     assert result["message"] == "Wi-Fi setup is simulated in Mock Mode."
+
+
+def test_default_route_stream_sends_multiple_updates_per_second(tmp_path):
+    app = create_app(mock=True, preset_file=tmp_path / "presets.json")
+    with TestClient(app) as client, client.websocket_connect("/ws/status") as socket:
+        assert socket.receive_json()["event"] == "status"
+        plan = {"points": [SFO, EAST], "distance_m": 175, "mode": "drive", "source": "straight-line"}
+        started = time.monotonic()
+        post(client, "/route/start", {"plan": plan})
+        positions = []
+        while len(positions) < 3:
+            event = socket.receive_json()
+            if event["event"] == "coordinate":
+                positions.append(event["position"]["lon"])
+        assert positions == sorted(set(positions))
+        assert time.monotonic() - started < 1.5
