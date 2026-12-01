@@ -99,3 +99,55 @@ def test_meter_offsets_at_high_latitude_wrap_correctly():
     shifted = offset(start, 2, 85)
     assert haversine(start, shifted) == pytest.approx(2, abs=1e-7)
     assert shifted.lon < 0
+
+
+def test_route_pace_follows_segment_and_turn_times():
+    from backend.route_engine import RoutePace
+
+    start, corner, end = point(0, 0), point(0, 0.001), point(0.001, 0.001)
+    track = Track([start, corner, corner, end])
+    pace = RoutePace(track, [20, 5, 10], [20, None, 30])
+    playback = Playback(track, PlaybackOptions(), pace=pace)
+    playback.configure(playback.options)
+    assert playback.eta == 35
+    playback.advance(10)
+    assert track.sample(playback.distance)[0].lon == pytest.approx(0.0005)
+    assert playback.speed_limit_mph == 20
+    playback.advance(12)
+    assert track.sample(playback.distance)[0] == corner
+    assert playback.speed == 0
+    assert playback.eta == pytest.approx(13)
+    playback.advance(13)
+    assert playback.finished
+    assert track.sample(playback.distance)[0] == end
+    assert playback.eta == 0
+
+
+def test_switching_to_manual_and_back_does_not_jump():
+    from backend.route_engine import RoutePace
+
+    track = Track([point(0, 0), point(0, 0.004)])
+    playback = Playback(track, PlaybackOptions(), pace=RoutePace(track, [30], None))
+    playback.advance(5)
+    before = playback.distance
+    playback.configure(PlaybackOptions(speed_mph=5))
+    assert playback.distance == before
+    playback.advance(2)
+    assert playback.distance == pytest.approx(before + 10 * MPS_PER_MPH)
+    before = playback.distance
+    playback.configure(PlaybackOptions())
+    assert playback.distance == before
+    assert playback.eta == pytest.approx(30 * (1 - before / track.length))
+    playback.advance(1)
+    assert playback.distance == pytest.approx(before + track.length / 30)
+
+
+def test_speed_limit_adjustment_preserves_eta_when_possible():
+    from backend.route_engine import apply_speed_limits
+
+    schedule = apply_speed_limits([10, 22], [112, 112], [20, 30])
+    assert sum(schedule) == pytest.approx(32)
+    assert schedule[0] == pytest.approx(112 / (20 * MPS_PER_MPH))
+    assert schedule[1] >= 112 / (30 * MPS_PER_MPH)
+    constrained = apply_speed_limits([5, 22], [112, 112], [10, None])
+    assert constrained == pytest.approx([112 / (10 * MPS_PER_MPH), 22])

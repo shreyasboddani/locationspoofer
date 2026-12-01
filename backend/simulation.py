@@ -6,8 +6,8 @@ from time import monotonic
 from typing import Literal
 
 from backend.device_bridge import DeviceBridge, DeviceError, DeviceLost, MockDeviceBridge
-from backend.models import ConnectRequest, Coordinate, PauseRequest, PlaybackOptions, StartRequest, Status
-from backend.route_engine import MPS_PER_MPH, Playback, Track, offset
+from backend.models import ConnectRequest, Coordinate, PauseRequest, PlaybackOptions, RouteMode, StartRequest, Status
+from backend.route_engine import Playback, RoutePace, Track, offset
 
 
 class Simulation:
@@ -39,9 +39,10 @@ class Simulation:
             event=event, state=state, mock=self.bridge.mock, device=device,
             tunnel=self.bridge.tunnel, activity=self.activity, position=self.position,
             speed_mph=speed,
+            speed_limit_mph=route.speed_limit_mph if route else None,
             heading=route.track.sample(route.distance, route.direction)[1] if route else None,
             distance_remaining_m=remaining,
-            eta_s=remaining / (speed * MPS_PER_MPH) if remaining is not None and speed else None,
+            eta_s=route.eta if route else None,
             drift=self.drift, message=self.message,
         )
 
@@ -128,7 +129,13 @@ class Simulation:
             self.owner = self.bridge.device.udid if self.bridge.device else None
             self.anchor = point
             self.activity = "route"
-            self.playback = Playback(track, request.options, speed=request.options.speed_mph)
+            pace = None
+            if request.plan.segment_seconds:
+                pace = RoutePace(track, request.plan.segment_seconds, request.plan.speed_limits_mph)
+            self.playback = Playback(
+                track, request.options, pace=pace, default_speed=3 if request.plan.mode == RouteMode.WALK else 30,
+            )
+            self.playback.configure(request.options)
             self.paused = False
             self.last_step = monotonic()
             self.message = "Route playing."
@@ -140,13 +147,14 @@ class Simulation:
             return
         elapsed = now - self.last_step
         self.last_step = now
-        previous = route.distance, route.elapsed, route.direction, route.finished, route.speed
+        previous = route.distance, route.elapsed, route.direction, route.finished, route.speed, route.pace_time, route.speed_limit_mph
         route.advance(elapsed)
         point, _ = route.track.sample(route.distance, route.direction)
         try:
             await self._send(point)
         except DeviceLost:
-            route.distance, route.elapsed, route.direction, route.finished, route.speed = previous
+            (route.distance, route.elapsed, route.direction, route.finished, route.speed,
+             route.pace_time, route.speed_limit_mph) = previous
             raise
         self.anchor = point
         if route.finished:
@@ -171,7 +179,7 @@ class Simulation:
                     await self._send(self.anchor)
                     self.last_step = now
                     if self.playback:
-                        self.playback.speed = self.playback.options.speed_mph
+                        self.playback.configure(self.playback.options)
             except DeviceLost as exc:
                 self._lost(exc)
                 raise
@@ -193,9 +201,7 @@ class Simulation:
             except DeviceLost as exc:
                 self._lost(exc)
                 raise
-            self.playback.options = options
-            if not self.paused:
-                self.playback.speed = options.speed_mph
+            self.playback.configure(options)
             return self.publish()
 
     async def set_drift(self, enabled: bool) -> Status:

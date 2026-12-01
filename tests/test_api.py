@@ -284,3 +284,45 @@ def test_static_pin_preserved_when_reconnecting_with_different_tunnel(client, mo
     assert state["state"] == "simulating"
     assert state["position"] == SFO
     assert bridge.location == Coordinate.model_validate(SFO)
+
+
+def test_timed_drive_uses_exact_map_matched_limits_and_counts_down(tmp_path):
+    from backend.main import create_app
+
+    path = [{"lat": 0.0, "lon": 0.0}, {"lat": 0.0, "lon": 0.001}, {"lat": 0.0, "lon": 0.002}]
+
+    def routing(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/trace_attributes":
+            return httpx.Response(200, json={
+                "shape": "???o}@?o}@", "shape_attributes": {"speed_limit": [36, 65]},
+            })
+        assert request.url.params["annotations"] == "duration"
+        return httpx.Response(200, json={"code": "Ok", "routes": [{
+            "duration": 32, "geometry": {"type": "LineString", "coordinates": [[p["lon"], p["lat"]] for p in path]},
+            "legs": [{"duration": 32, "annotation": {"duration": [4, 16]}, "steps": [
+                {"duration": 10, "geometry": {"coordinates": [[0, 0], [0.001, 0]]}},
+                {"duration": 22, "geometry": {"coordinates": [[0.001, 0], [0.002, 0]]}},
+            ]}],
+        }]})
+
+    with TestClient(create_app(mock=True, preset_file=tmp_path / "presets.json",
+                               transport=httpx.MockTransport(routing), tick_interval=0.025)) as client:
+        plan = post(client, "/route/plan", {"points": [path[0], path[-1]]})
+        assert plan["routing_duration_s"] == 32
+        assert plan["speed_limits_mph"] == pytest.approx([36 / 1.609344, 65 / 1.609344])
+        assert sum(plan["segment_seconds"]) == pytest.approx(32)
+        start = post(client, "/route/start", {"plan": plan})
+        assert start["eta_s"] == pytest.approx(32)
+        assert start["speed_mph"] == pytest.approx(36 / 1.609344)
+        with client.websocket_connect("/ws/status") as ws:
+            tick = receive_until(ws, lambda s: s["event"] == "coordinate")
+            assert 0 < tick["eta_s"] < 32
+            assert tick["speed_mph"] <= tick["speed_limit_mph"] + 1e-8
+        paused = post(client, "/location/pause", {"paused": True})
+        time.sleep(0.08)
+        assert client.get("/api/status").json()["eta_s"] == paused["eta_s"]
+
+
+def test_enable_wifi_endpoint_in_mock_mode(client):
+    result = post(client, "/devices/enable-wifi", TARGET | {"connection": "Mock"})
+    assert result["message"] == "Wi-Fi setup is simulated in Mock Mode."

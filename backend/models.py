@@ -60,6 +60,16 @@ class RoutePlan(Schema):
     mode: RouteMode
     source: Literal["osrm", "straight-line"]
     warning: str | None = None
+    routing_duration_s: float | None = Field(default=None, gt=0)
+    segment_seconds: list[Annotated[float, Field(gt=0)]] | None = Field(default=None, max_length=49_999)
+    speed_limits_mph: list[Annotated[float, Field(gt=0)] | None] | None = Field(default=None, max_length=49_999)
+
+    @model_validator(mode="after")
+    def validate_profile(self) -> "RoutePlan":
+        for values in (self.segment_seconds, self.speed_limits_mph):
+            if values is not None and len(values) != len(self.points) - 1:
+                raise ValueError("Route timing and speed limits must align with the route geometry")
+        return self
 
 
 Speed = Annotated[float, Field(ge=3, le=75)]
@@ -67,7 +77,7 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 
 
 class PlaybackOptions(Schema):
-    speed_mph: Speed = 30
+    speed_mph: Speed | None = None
     realistic: bool = False
     end_behavior: EndBehavior = EndBehavior.HOLD
 
@@ -139,6 +149,7 @@ class Status(Schema):
     activity: Literal["idle", "static", "route"] = "idle"
     position: Coordinate | None = None
     speed_mph: float = 0
+    speed_limit_mph: float | None = None
     heading: float | None = None
     distance_remaining_m: float | None = None
     eta_s: float | None = None

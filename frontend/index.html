@@ -36,7 +36,7 @@
       <div id="toast" class="toast glass" role="status" hidden></div>
       <section class="telemetry glass" aria-label="Live telemetry">
         <div class="telemetry-cell"><span><i></i> Simulated position</span><strong id="live-position">—</strong></div>
-        <div class="telemetry-cell"><span>Speed</span><strong id="live-speed">—</strong></div>
+        <div class="telemetry-cell"><span id="live-speed-label">Speed</span><strong id="live-speed">—</strong></div>
         <div class="telemetry-cell"><span>Heading</span><strong id="live-heading">—</strong></div>
         <div class="telemetry-cell"><span>Remaining</span><strong id="live-distance">—</strong></div>
         <div class="telemetry-cell"><span>ETA</span><strong id="live-eta">—</strong></div>
@@ -87,12 +87,17 @@
             <button id="plan" class="grow">Plan Route</button>
           </div>
           <p id="route-summary" class="notice" hidden></p>
-          <div class="speed-line"><label for="speed">Playback speed</label><output for="speed" id="speed-value">30 mph</output></div>
-          <input id="speed" type="range" min="3" max="75" value="30" aria-label="Playback speed in miles per hour">
+          <label class="switchline" id="route-pace-row" hidden>
+            <span>Follow Route ETA</span><input type="checkbox" id="route-pace" checked>
+          </label>
+          <div id="manual-speed">
+            <div class="speed-line"><label for="speed">Manual speed</label><output for="speed" id="speed-value">30 mph</output></div>
+            <input id="speed" type="range" min="3" max="75" value="30" aria-label="Manual speed in miles per hour">
+          </div>
           <div class="inline playback-buttons"><button id="play" class="primary grow">Play Route</button><button id="stop">Stop</button></div>
           <details class="route-options">
             <summary>Playback Options</summary>
-            <label class="switchline"><span>Realistic Motion Variance</span><input type="checkbox" id="realistic"></label>
+            <label class="switchline" id="motion-variance"><span>Realistic Motion Variance</span><input type="checkbox" id="realistic"></label>
             <label class="stack">At the destination
               <select id="end-behavior"><option value="hold">Hold at Destination</option><option value="loop">Loop Route</option><option value="ping-pong">Ping-Pong (Return)</option></select>
             </label>
@@ -114,6 +119,8 @@
         </details>
         <details id="device-setup">
           <summary>Device Setup</summary>
+          <p class="muted">For Wi-Fi, plug in and trust your iPhone once, then select it and enable Wi-Fi. Keep both devices on the same network.</p>
+          <button id="enable-wifi" class="compact">Enable Wi-Fi</button>
           <label class="stack">Tunnel
             <select id="tunnel" aria-label="Tunnel mode">
               <option value="auto">Auto No-Root</option><option value="tunneld">Tunneld Fallback</option>

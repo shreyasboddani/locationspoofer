@@ -117,6 +117,10 @@ def create_app(
     async def connect(request: Request, target: ConnectRequest) -> Status:
         return await sim(request).connect(target)
 
+    @app.post("/api/devices/enable-wifi")
+    async def enable_wifi(request: Request, target: DeviceTarget) -> Message:
+        return Message(message=await sim(request).bridge.enable_wifi(target))
+
     @app.post("/api/devices/reveal-developer-mode")
     async def reveal(request: Request, target: DeviceTarget) -> Message:
         return Message(message=await sim(request).bridge.reveal(target))

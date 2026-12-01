@@ -119,6 +119,7 @@ function eta(seconds) {
   if (seconds === null) return "—";
   const total = Math.ceil(seconds);
   const minutes = Math.floor(total / 60);
+  if (minutes >= 60) return Math.floor(minutes / 60) + "h " + minutes % 60 + "m";
   return minutes ? minutes + "m " + total % 60 + "s" : total + "s";
 }
 
@@ -179,6 +180,8 @@ function updateButtons() {
   byId("pause").textContent = paused ? "Resume Location" : "Pause Location";
   byId("restore").disabled = !connected;
   for (const id of ["connect", "mount-ddi", "reveal"]) byId(id).disabled = !byId("device").value;
+  const selected = devices.get(byId("device").value);
+  byId("enable-wifi").disabled = !selected || !["USB", "Mock"].includes(selected.connection);
   byId("plan").disabled = points.some((point) => !point);
   byId("save-preset").disabled = mode === "static" ? !pin : points.some((point) => !point);
 }
@@ -187,11 +190,14 @@ function updateStatus(status) {
   currentStatus = status;
   const badges = { disconnected: "Disconnected", connected: "Connected", simulating: "Simulating", paused: "Paused" };
   byId("device-badge").dataset.state = status.state;
+  byId("device-badge").title = status.device ? status.device.name + " · " + status.device.connection : "";
   byId("device-badge").lastElementChild.textContent = status.mock
     ? "Mock Mode" + (status.state === "connected" ? "" : " · " + badges[status.state])
     : badges[status.state];
   byId("drift").checked = status.drift;
   byId("live-position").textContent = coordLabel(status.position);
+  byId("live-speed-label").textContent = status.speed_limit_mph == null ? "Speed"
+    : "Speed · " + Math.round(status.speed_limit_mph) + " limit";
   byId("live-speed").textContent = status.position ? status.speed_mph.toFixed(1) + " mph" : "—";
   byId("live-heading").textContent = status.heading === null ? "—" : Math.round(status.heading) % 360 + "°";
   byId("live-distance").textContent = status.distance_remaining_m === null ? "—" : miles(status.distance_remaining_m);
@@ -220,14 +226,15 @@ async function refreshDevices() {
   const previous = select.value || active;
   devices.clear();
   select.replaceChildren();
-  if (!available.length) select.add(new Option("No paired iPhones found", ""));
+  if (!available.length) select.add(new Option("No iPhone found", ""));
   for (const device of available) {
     const key = deviceKey(device);
     devices.set(key, device);
-    const details = [device.version ? "iOS " + device.version : "Unlock to identify", device.connection];
-    select.add(new Option(device.name + " · " + details.join(" · "), key));
+    const version = device.version ? "iOS " + device.version : "Unlock to identify";
+    select.add(new Option(device.connection + " · " + device.name + " · " + version, key));
   }
   if (devices.has(previous)) select.value = previous;
+  if (!available.length) byId("device-setup").open = true;
   showDeveloperStatus();
   updateButtons();
 }
@@ -239,6 +246,11 @@ function selectedDevice() {
 }
 byId("device").addEventListener("change", () => { showDeveloperStatus(); updateButtons(); });
 handle("connect", async () => updateStatus(await api("/devices/connect", "POST", { ...selectedDevice(), tunnel: byId("tunnel").value })));
+handle("enable-wifi", async () => {
+  const response = await api("/devices/enable-wifi", "POST", selectedDevice());
+  toast(response.message);
+  await refreshDevices();
+});
 handle("mount-ddi", async () => toast((await api("/devices/mount-ddi", "POST", { ...selectedDevice(), tunnel: byId("tunnel").value })).message));
 handle("reveal", async () => toast((await api("/devices/reveal-developer-mode", "POST", selectedDevice())).message));
 handle("restore", async () => updateStatus(await api("/location/clear", "POST", {})));
@@ -320,6 +332,7 @@ function invalidateRoute() {
   routeVersion++;
   plan = null;
   byId("route-summary").hidden = true;
+  refreshPaceControls();
   drawRoute();
 }
 
@@ -491,9 +504,15 @@ byId("search-form").addEventListener("submit", (event) => {
 });
 
 function routeRequestBody() { return { points, mode: byId("route-mode").value }; }
+function useRoutePace() { return Boolean(plan?.segment_seconds && byId("route-pace").checked); }
+function refreshPaceControls() {
+  byId("route-pace-row").hidden = !plan?.segment_seconds;
+  byId("manual-speed").hidden = useRoutePace();
+  byId("motion-variance").hidden = useRoutePace();
+}
 function playbackOptions() {
   return {
-    speed_mph: Number(byId("speed").value), realistic: byId("realistic").checked,
+    speed_mph: useRoutePace() ? null : Number(byId("speed").value), realistic: byId("realistic").checked,
     end_behavior: byId("end-behavior").value,
   };
 }
@@ -509,7 +528,11 @@ handle("use-current", async () => {
   target = 0;
   choosePoint(currentStatus.position);
 });
-byId("route-mode").addEventListener("change", invalidateRoute);
+byId("route-mode").addEventListener("change", () => {
+  byId("speed").value = byId("route-mode").value === "walk" ? 3 : 30;
+  byId("speed-value").value = byId("speed").value + " mph";
+  invalidateRoute();
+});
 handle("plan", async () => {
   const version = routeVersion;
   const request = ++routeRequest;
@@ -518,8 +541,13 @@ handle("plan", async () => {
   plan = preview;
   const summary = byId("route-summary");
   summary.dataset.warning = Boolean(plan.warning);
-  summary.textContent = plan.warning ? plan.warning + " · " + miles(plan.distance_m) : miles(plan.distance_m) + " · " + (plan.mode === "walk" ? "Walking" : "Driving") + " route";
+  const duration = plan.segment_seconds?.reduce((total, seconds) => total + seconds, 0);
+  const distance = miles(plan.distance_m);
+  summary.textContent = plan.warning ? plan.warning + " · " + distance
+    : duration ? distance + " · " + eta(duration) + " estimated"
+    : distance + " · Route ETA unavailable";
   summary.hidden = false;
+  refreshPaceControls();
   drawRoute(true);
 });
 handle("set-location", async () => updateStatus(await api("/location/set", "POST", pin)));
@@ -548,6 +576,7 @@ function sendOptions() {
   }, 180);
 }
 byId("speed").addEventListener("input", sendOptions);
+byId("route-pace").addEventListener("change", () => { refreshPaceControls(); sendOptions(); });
 for (const id of ["realistic", "end-behavior"]) byId(id).addEventListener("change", sendOptions);
 
 async function refreshPresets() {
@@ -572,7 +601,7 @@ async function refreshPresets() {
         pointNames = points.map(() => null);
         target = 0;
         byId("route-mode").value = preset.route.mode;
-        invalidateRoute();
+        byId("route-mode").dispatchEvent(new Event("change"));
         chooseMode("route");
         byId("plan").click();
       } else {

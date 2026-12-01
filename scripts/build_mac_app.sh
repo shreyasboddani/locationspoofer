@@ -28,5 +28,13 @@ mkdir -p build
 bundle="dist/GeoSim Mac.app"
 test -d "$bundle"
 test -x "$bundle/Contents/MacOS/GeoSim Mac"
+# Bonjour iPhone discovery uses the macOS local-network permission.
+plist="$bundle/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Add :NSLocalNetworkUsageDescription string GeoSim Mac finds and connects to your paired iPhone over Wi-Fi.' "$plist"
+/usr/libexec/PlistBuddy -c 'Add :NSBonjourServices array' "$plist"
+/usr/libexec/PlistBuddy -c 'Add :NSBonjourServices:0 string _apple-mobdev2._tcp' "$plist"
+/usr/libexec/PlistBuddy -c 'Add :NSBonjourServices:1 string _remotepairing._tcp' "$plist"
+codesign --force --sign - "$bundle"
+codesign --verify --deep --strict "$bundle"
 "$bundle/Contents/MacOS/GeoSim Mac" --self-test
 printf '\nBuild complete: %s\n' "$bundle"
