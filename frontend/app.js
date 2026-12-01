@@ -1,7 +1,12 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const center = [37.7749, -122.4194];
+const defaultPlace = {
+  title: "Cumming, Georgia",
+  subtitle: "Forsyth County, United States",
+  coordinate: { lat: 34.2073196, lon: -84.1401926 },
+};
+const center = [defaultPlace.coordinate.lat, defaultPlace.coordinate.lon];
 const map = L.map("map", { zoomControl: false, maxBounds: [[-85.06, -540], [85.06, 540]] }).setView(center, 13);
 L.control.zoom({ position: "topright" }).addTo(map);
 const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -640,7 +645,7 @@ function statusSocket() {
   socket.onmessage = (event) => updateStatus(JSON.parse(event.data));
   socket.onclose = () => setTimeout(statusSocket, 1500);
 }
-chooseMode("static");
+choosePoint(defaultPlace.coordinate, defaultPlace);
 statusSocket();
 refreshDevices().catch((error) => toast(error.message, true));
 setInterval(() => refreshDevices().catch(() => {}), 5000);
